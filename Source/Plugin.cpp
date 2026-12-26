@@ -156,7 +156,7 @@ struct Processor : juce::AudioProcessor, juce::AsyncUpdater
 
     juce::AudioProcessorEditor* createEditor() override;
     bool hasEditor() const override { return true; }
-    const juce::String getName() const override { return "FL Route"; }
+    const juce::String getName() const override { return "RouteHub"; }
     bool acceptsMidi() const override { return false; }
     bool producesMidi() const override { return false; }
     double getTailLengthSeconds() const override { return 0.0; }
@@ -183,19 +183,28 @@ struct Editor : juce::AudioProcessorEditor, juce::Timer
             if (p.type != nullptr) box[i].addItemList (p.type->getDeviceNames (i == 0), 1);
             box[i].setText (p.names[i], juce::dontSendNotification);
             box[i].onChange = [this, i] { p.names[i] = box[i].getText(); };
+            label[i].setColour (juce::Label::textColourId, juce::Colours::black);
             addAndMakeVisible (label[i]); addAndMakeVisible (box[i]);
         }
+        status.setColour (juce::Label::textColourId, juce::Colours::black);
         go.onClick = [this] { p.start(); };
         off.onClick = [this] { p.stop(); };
         addAndMakeVisible (go); addAndMakeVisible (off); addAndMakeVisible (status);
-        setSize (420, 210);
+        setSize (420, 246);
         startTimerHz (5);
     }
     void timerCallback() override { status.setText (p.status, juce::dontSendNotification); }
-    void paint (juce::Graphics& g) override { g.fillAll (juce::Colour (0xff222428)); }
+    void paint (juce::Graphics& g) override
+    {
+        g.fillAll (juce::Colours::lime);
+        g.setColour (juce::Colours::black);
+        g.setFont (22.0f);
+        g.drawText ("RouteHub", 12, 8, 200, 28, juce::Justification::centredLeft);
+    }
     void resized() override
     {
         auto area = getLocalBounds().reduced (12);
+        area.removeFromTop (36);
         for (int i = 0; i < 3; ++i)
         {
             auto row = area.removeFromTop (38).reduced (0, 4);
